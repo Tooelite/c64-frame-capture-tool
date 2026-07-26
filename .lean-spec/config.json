@@ -1,0 +1,47 @@
+{
+  "template": "feature.md",
+  "templates": {
+    "default": "feature.md",
+    "bug-fix": "bug-fix.md",
+    "decision": "decision.md"
+  },
+  "specsDir": "specs",
+  "autoCheck": true,
+  "structure": {
+    "pattern": "flat",
+    "prefix": "",
+    "dateFormat": "YYYYMMDD",
+    "sequenceDigits": 3,
+    "defaultFile": "README.md"
+  },
+  "features": {
+    "aiAgents": true,
+    "examples": false,
+    "collaboration": false,
+    "compliance": false,
+    "approvals": false,
+    "apiDocs": false
+  },
+  "frontmatter": {
+    "required": [
+      "status",
+      "created",
+      "created_at",
+      "updated_at"
+    ],
+    "optional": [
+      "priority",
+      "tags",
+      "related",
+      "depends_on",
+      "completed_at"
+    ]
+  },
+  "variables": {
+    "project": "C64 Frame Capture Portable",
+    "runtimeNode": "24.18.0",
+    "romdevtools": "0.87.1",
+    "romdevCoreVice": "0.10.0",
+    "frameEvidenceFormat": "fNNNNN.png"
+  }
+}

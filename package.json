@@ -1,0 +1,34 @@
+{
+  "name": "c64-frame-capture-tool",
+  "version": "1.3.2",
+  "private": true,
+  "type": "module",
+  "description": "Portable Windows GUI for deterministic C64 PRG frame capture through VICE x64 Libretro WASM.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node tests/capture-lib.test.mjs && node tests/capture-engine.test.mjs && node tests/capture-storage.test.mjs && node tests/worker-integration.test.mjs && node tests/worker-cancellation.test.mjs && node tests/worker-failure-persistence.test.mjs && node tests/gui-lifecycle-regression.test.mjs && node tests/persistent-error-dialog.test.mjs && node tests/presetup-dependency.test.mjs && node tests/setup-log-lock-regression.test.mjs && node tests/setup-runtime-contract.test.mjs && node tests/powershell-parser-regression.test.mjs && node tests/powershell-encoding-regression.test.mjs && node tests/gui-startup-exitcode-regression.test.mjs && node tests/gui-launcher-log-ownership.test.mjs && node tests/progress-feedback-regression.test.mjs && node tests/user-facing-copy.test.mjs && node tests/startup-runtime-separation.test.mjs && node tests/capture-start-lifecycle.test.mjs && node tests/status-poll-access-denied-regression.test.mjs && node tests/localization-ui.test.mjs && node tests/leanspec-layout.test.mjs && node tests/release-hardening.test.mjs && node scripts/privacy-scan.mjs",
+    "verify-release": "node scripts/verify-release.mjs"
+  },
+  "dependencies": {
+    "romdev-core-vice": "0.10.0",
+    "romdevtools": "0.87.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tooelite/c64-frame-capture-tool.git"
+  },
+  "homepage": "https://github.com/Tooelite/c64-frame-capture-tool#readme",
+  "bugs": {
+    "url": "https://github.com/Tooelite/c64-frame-capture-tool/issues"
+  },
+  "keywords": [
+    "commodore-64",
+    "c64",
+    "vice",
+    "frame-capture",
+    "png",
+    "windows"
+  ]
+}

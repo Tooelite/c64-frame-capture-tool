@@ -1,0 +1,34 @@
+# Local runtime and installed dependencies
+/runtime/*
+!/runtime/README.txt
+/node_modules/
+/packages/*.tgz
+
+# User-specific application state
+/settings.json
+*.log
+.env
+.env.*
+
+# Capture output and temporary work directories
+*_frames/
+.c64-frame-capture-work/
+CAPTURE_INCOMPLETE.json
+manifest.json
+f[0-9][0-9][0-9][0-9][0-9]*.png
+
+# Generated release archives
+/dist/
+/release/
+*.zip
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+.vscode/
+.idea/
+*.user
+*.suo
+*.stackdump
