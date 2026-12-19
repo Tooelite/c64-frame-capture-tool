@@ -733,274 +733,196 @@ function Mark-CaptureAborted {
 }
 
 $form = New-Object System.Windows.Forms.Form
+$form.SuspendLayout()
 $form.Text = Get-UiText 'appTitle'
 $form.StartPosition = 'CenterScreen'
-$form.Size = New-Object System.Drawing.Size($UiTheme.Window.Width, $UiTheme.Window.Height)
-$form.MinimumSize = New-Object System.Drawing.Size($UiTheme.Window.MinimumWidth, $UiTheme.Window.MinimumHeight)
+$form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
+$form.AutoScaleDimensions = New-Object System.Drawing.SizeF(96, 96)
 $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
 $form.AutoScroll = $true
-$form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
-$form.BackColor = Get-ThemeColor $UiTheme.Window.Background
+$form.ClientSize = New-Object System.Drawing.Size(720, 488)
+$form.MinimumSize = New-Object System.Drawing.Size(600, 400)
+$form.BackColor = Get-ThemeColor $UiTheme.Surface.Primary
 $form.ForeColor = Get-ThemeColor $UiTheme.Window.Foreground
 if (Test-Path $IconPath -PathType Leaf) {
     try { $form.Icon = New-Object System.Drawing.Icon($IconPath) } catch { }
 }
 
-$headerPanel = New-Object System.Windows.Forms.Panel
-$headerPanel.Location = New-Object System.Drawing.Point(0, 0)
-$headerPanel.Size = New-Object System.Drawing.Size(884, 90)
-$headerPanel.Anchor = 'Top,Left,Right'
-$headerPanel.BackColor = Get-ThemeColor $UiTheme.Header.Background
-$form.Controls.Add($headerPanel)
+# Bounds are in 96 dpi design units. Keep a single scrollable column on small screens.
+function New-WindowControl($Parent, [string]$Kind, [int]$X, [int]$Y, [int]$W, [int]$H, [string]$Anchor = 'Top,Left') {
+    $item = New-Object "System.Windows.Forms.$Kind"
+    $item.SetBounds($X, $Y, $W, $H)
+    $Parent.Controls.Add($item)
+    $item.Anchor = $Anchor
+    if ($Kind -eq 'Label') {
+        $item.TextAlign = 'MiddleLeft'
+        $item.AutoEllipsis = $true
+    }
+    if ($Kind -eq 'Button') {
+        $item.FlatStyle = 'Flat'
+        $item.FlatAppearance.BorderColor = Get-ThemeColor $UiTheme.Header.SecondaryText
+        $item.BackColor = Get-ThemeColor $UiTheme.Surface.Primary
+    }
+    return $item
+}
 
-$picture = New-Object System.Windows.Forms.PictureBox
-$picture.Location = New-Object System.Drawing.Point(18, 13)
-$picture.Size = New-Object System.Drawing.Size(64, 64)
-$picture.SizeMode = [System.Windows.Forms.PictureBoxSizeMode]::Zoom
+$stretch = 'Top,Left,Right'
+$rightEdge = 'Top,Right'
+$muted = Get-ThemeColor $UiTheme.Text.Muted
+$accent = Get-ThemeColor $UiTheme.Action.Primary
+$strong = New-Object System.Drawing.Font('Segoe UI Semibold', 10)
+$content = New-WindowControl $form Panel 0 0 720 488
+$content.MinimumSize = New-Object System.Drawing.Size(720, 0)
+$picture = New-WindowControl $content PictureBox 20 12 30 30
+$picture.SizeMode = 'Zoom'
 if (Test-Path $IconPngPath -PathType Leaf) {
     try { $picture.Image = [System.Drawing.Image]::FromFile($IconPngPath) } catch { }
 }
-$headerPanel.Controls.Add($picture)
-
-$header = New-Object System.Windows.Forms.Label
-$header.Text = Get-UiText 'header'
-$header.Font = New-Object System.Drawing.Font('Segoe UI Semibold', 17)
-$header.ForeColor = [System.Drawing.Color]::White
-$header.Location = New-Object System.Drawing.Point(92, 14)
-$header.Size = New-Object System.Drawing.Size(480, 34)
-$headerPanel.Controls.Add($header)
-
-$sub = New-Object System.Windows.Forms.Label
-$sub.Text = Get-UiText 'subtitle'
-$sub.ForeColor = (Get-ThemeColor $UiTheme.Header.SecondaryText)
-$sub.Location = New-Object System.Drawing.Point(94, 49)
-$sub.Size = New-Object System.Drawing.Size(570, 30)
-$headerPanel.Controls.Add($sub)
-
-$lblLanguage = New-Object System.Windows.Forms.Label
-$lblLanguage.Text = Get-UiText 'language'
-$lblLanguage.ForeColor = (Get-ThemeColor $UiTheme.Header.SecondaryText)
-$lblLanguage.Location = New-Object System.Drawing.Point(674, 18)
-$lblLanguage.Size = New-Object System.Drawing.Size(90, 22)
-$headerPanel.Controls.Add($lblLanguage)
-
-$cmbLanguage = New-Object System.Windows.Forms.ComboBox
+$header = New-WindowControl $content Label 58 10 330 34
+$header.Font = New-Object System.Drawing.Font('Segoe UI Semibold', 14)
+$lblLanguage = New-WindowControl $content Label 470 14 92 25 $rightEdge
+$lblLanguage.TextAlign = 'MiddleRight'
+$lblLanguage.ForeColor = $muted
+$cmbLanguage = New-WindowControl $content ComboBox 572 15 128 25 $rightEdge
 $cmbLanguage.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
-$cmbLanguage.Location = New-Object System.Drawing.Point(674, 42)
-$cmbLanguage.Size = New-Object System.Drawing.Size(180, 28)
 [void]$cmbLanguage.Items.Add('English')
 [void]$cmbLanguage.Items.Add('Deutsch')
 $script:LanguageChangeInternal = $true
 $cmbLanguage.SelectedIndex = if ($script:Language -eq 'de') { 1 } else { 0 }
 $script:LanguageChangeInternal = $false
-$headerPanel.Controls.Add($cmbLanguage)
 
-function Add-Label([string]$Text, [int]$Y) {
-    $label = New-Object System.Windows.Forms.Label
-    $label.Text = $Text
-    $label.Location = New-Object System.Drawing.Point(28, $Y)
-    $label.Size = New-Object System.Drawing.Size(190, 24)
-    $form.Controls.Add($label)
-    return $label
-}
+$lblPrg = New-WindowControl $content Label 18 58 116 24
+$txtPrg = New-WindowControl $content TextBox 138 59 438 24 $stretch
+$btnPrg = New-WindowControl $content Button 586 56 114 29 $rightEdge
+$lblOutput = New-WindowControl $content Label 18 94 116 24
+$txtOutput = New-WindowControl $content TextBox 138 95 438 24 $stretch
+$btnOutput = New-WindowControl $content Button 586 92 114 29 $rightEdge
 
-$lblPrg = Add-Label (Get-UiText 'prgFile') 112
-$txtPrg = New-Object System.Windows.Forms.TextBox
-$txtPrg.Location = New-Object System.Drawing.Point(220, 109)
-$txtPrg.Size = New-Object System.Drawing.Size(550, 26)
-$form.Controls.Add($txtPrg)
-$btnPrg = New-Object System.Windows.Forms.Button
-$btnPrg.Text = '...'
-$btnPrg.Location = New-Object System.Drawing.Point(780, 108)
-$btnPrg.Size = New-Object System.Drawing.Size(72, 28)
-$form.Controls.Add($btnPrg)
-
-$lblOutput = Add-Label (Get-UiText 'outputFolder') 152
-$txtOutput = New-Object System.Windows.Forms.TextBox
-$txtOutput.Location = New-Object System.Drawing.Point(220, 149)
-$txtOutput.Size = New-Object System.Drawing.Size(550, 26)
-$form.Controls.Add($txtOutput)
-$btnOutput = New-Object System.Windows.Forms.Button
-$btnOutput.Text = '...'
-$btnOutput.Location = New-Object System.Drawing.Point(780, 148)
-$btnOutput.Size = New-Object System.Drawing.Size(72, 28)
-$form.Controls.Add($btnOutput)
-
-$lblSys = Add-Label (Get-UiText 'sysEntry') 192
-$txtSys = New-Object System.Windows.Forms.TextBox
+$lblSys = New-WindowControl $content Label 18 133 210 22
+$txtSys = New-WindowControl $content TextBox 20 157 204 24
 $txtSys.Text = '49152'
-$txtSys.Location = New-Object System.Drawing.Point(220, 189)
-$txtSys.Size = New-Object System.Drawing.Size(180, 26)
-$form.Controls.Add($txtSys)
-$sysHelp = New-Object System.Windows.Forms.Label
-$sysHelp.Text = Get-UiText 'sysHelp'
-$sysHelp.Location = New-Object System.Drawing.Point(414, 192)
-$sysHelp.Size = New-Object System.Drawing.Size(330, 24)
-$sysHelp.ForeColor = (Get-ThemeColor $UiTheme.Text.Muted)
-$form.Controls.Add($sysHelp)
-
-$lblStart = Add-Label (Get-UiText 'firstFrame') 232
-$numStart = New-Object System.Windows.Forms.NumericUpDown
+$lblStart = New-WindowControl $content Label 248 133 210 22
+$numStart = New-WindowControl $content NumericUpDown 250 157 206 24
 $numStart.Minimum = 1
 $numStart.Maximum = 9999999
 $numStart.Value = 1
-$numStart.Location = New-Object System.Drawing.Point(220, 229)
-$numStart.Size = New-Object System.Drawing.Size(180, 26)
-$form.Controls.Add($numStart)
-
-$lblEnd = Add-Label (Get-UiText 'lastFrame') 272
-$numEnd = New-Object System.Windows.Forms.NumericUpDown
+$lblEnd = New-WindowControl $content Label 480 133 218 22
+$numEnd = New-WindowControl $content NumericUpDown 482 157 218 24 $stretch
 $numEnd.Minimum = 1
 $numEnd.Maximum = 9999999
 $numEnd.Value = 2400
-$numEnd.Location = New-Object System.Drawing.Point(220, 269)
-$numEnd.Size = New-Object System.Drawing.Size(180, 26)
-$form.Controls.Add($numEnd)
+$sysHelp = New-WindowControl $content Label 18 181 226 22
+$sysHelp.ForeColor = $muted
+$rangeHelp = New-WindowControl $content Label 248 181 452 22 $stretch
+$rangeHelp.ForeColor = $muted
 
-$rangeHelp = New-Object System.Windows.Forms.Label
-$rangeHelp.Text = Get-UiText 'rangeHelp'
-$rangeHelp.Location = New-Object System.Drawing.Point(414, 272)
-$rangeHelp.Size = New-Object System.Drawing.Size(430, 24)
-$rangeHelp.ForeColor = (Get-ThemeColor $UiTheme.Text.Muted)
-$form.Controls.Add($rangeHelp)
+$toggleAdvanced = New-WindowControl $content CheckBox 20 211 166 28
+$toggleAdvanced.Appearance = 'Button'
+$toggleAdvanced.FlatStyle = 'Flat'
+$toggleAdvanced.FlatAppearance.BorderSize = 0
+$toggleAdvanced.ForeColor = $accent
+$toggleAdvanced.TextAlign = 'MiddleLeft'
+$chkOverwrite = New-WindowControl $content CheckBox 250 211 450 28 $stretch
 
-$groupAdvanced = New-Object System.Windows.Forms.GroupBox
-$groupAdvanced.Text = Get-UiText 'advancedGroup'
-$groupAdvanced.Location = New-Object System.Drawing.Point(20, 312)
-$groupAdvanced.Size = New-Object System.Drawing.Size(832, 128)
-$groupAdvanced.BackColor = Get-ThemeColor $UiTheme.Surface.Primary
-$groupAdvanced.ForeColor = Get-ThemeColor $UiTheme.Window.Foreground
-$form.Controls.Add($groupAdvanced)
-
-$lblBasic = New-Object System.Windows.Forms.Label
-$lblBasic.Text = Get-UiText 'basicWaitFrames'
-$lblBasic.Location = New-Object System.Drawing.Point(15, 29)
-$lblBasic.Size = New-Object System.Drawing.Size(190, 24)
-$groupAdvanced.Controls.Add($lblBasic)
-$numBasic = New-Object System.Windows.Forms.NumericUpDown
+$groupAdvanced = New-WindowControl $content Panel 0 244 720 48 $stretch
+$groupAdvanced.BackColor = Get-ThemeColor $UiTheme.Window.Background
+$groupAdvanced.Visible = $false
+$lblBasic = New-WindowControl $groupAdvanced Label 18 12 198 24
+$numBasic = New-WindowControl $groupAdvanced NumericUpDown 220 13 110 24
 $numBasic.Minimum = 0
 $numBasic.Maximum = 100000
 $numBasic.Value = 250
-$numBasic.Location = New-Object System.Drawing.Point(205, 26)
-$numBasic.Size = New-Object System.Drawing.Size(130, 26)
-$groupAdvanced.Controls.Add($numBasic)
-
-$lblPostSysOffset = New-Object System.Windows.Forms.Label
-$lblPostSysOffset.Text = Get-UiText 'postSysOffset'
-$lblPostSysOffset.Location = New-Object System.Drawing.Point(370, 29)
-$lblPostSysOffset.Size = New-Object System.Drawing.Size(185, 24)
-$groupAdvanced.Controls.Add($lblPostSysOffset)
-$numPostSysOffset = New-Object System.Windows.Forms.NumericUpDown
+$lblPostSysOffset = New-WindowControl $groupAdvanced Label 366 12 190 24
+$numPostSysOffset = New-WindowControl $groupAdvanced NumericUpDown 570 13 130 24 $rightEdge
 $numPostSysOffset.Minimum = 0
 $numPostSysOffset.Maximum = 100000
 $numPostSysOffset.Value = 10
-$numPostSysOffset.Location = New-Object System.Drawing.Point(575, 26)
-$numPostSysOffset.Size = New-Object System.Drawing.Size(130, 26)
-$groupAdvanced.Controls.Add($numPostSysOffset)
 
-$lblMapping = New-Object System.Windows.Forms.Label
-$lblMapping.Location = New-Object System.Drawing.Point(15, 61)
-$lblMapping.Size = New-Object System.Drawing.Size(795, 24)
-$lblMapping.ForeColor = (Get-ThemeColor $UiTheme.Text.Muted)
-$groupAdvanced.Controls.Add($lblMapping)
-
-$chkOverwrite = New-Object System.Windows.Forms.CheckBox
-$chkOverwrite.Text = Get-UiText 'overwrite'
-$chkOverwrite.Location = New-Object System.Drawing.Point(19, 91)
-$chkOverwrite.AutoSize = $true
-$groupAdvanced.Controls.Add($chkOverwrite)
-
-$btnSetup = New-Object System.Windows.Forms.Button
-$btnSetup.Text = Get-UiText 'setupRuntime'
-$btnSetup.Location = New-Object System.Drawing.Point(20, 455)
-$btnSetup.Size = New-Object System.Drawing.Size(285, 36)
-$btnSetup.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
-$btnSetup.BackColor = Get-ThemeColor $UiTheme.Surface.Primary
-$form.Controls.Add($btnSetup)
-
-$lblRuntimeStatus = New-Object System.Windows.Forms.Label
-$lblRuntimeStatus.Text = Get-UiText 'runtimeChecking'
-$lblRuntimeStatus.Location = New-Object System.Drawing.Point(320, 459)
-$lblRuntimeStatus.Size = New-Object System.Drawing.Size(260, 28)
-$lblRuntimeStatus.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
-$form.Controls.Add($lblRuntimeStatus)
-
-$btnStart = New-Object System.Windows.Forms.Button
-$btnStart.Text = Get-UiText 'startCapture'
-$btnStart.Location = New-Object System.Drawing.Point(600, 455)
-$btnStart.Size = New-Object System.Drawing.Size(252, 38)
-$btnStart.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+# Status, diagnostics and file actions stay visible independently of both toggles.
+$lower = New-WindowControl $content Panel 0 244 720 244 $stretch
+$lblMapping = New-WindowControl $lower Label 18 0 682 25 $stretch
+$lblMapping.ForeColor = $muted
+$actions = New-WindowControl $lower Panel 0 32 720 56 $stretch
+$actions.BackColor = Get-ThemeColor $UiTheme.Window.Background
+$btnSetup = New-WindowControl $actions Button 20 12 193 32
+$lblRuntimeStatus = New-WindowControl $actions Label 221 6 214 44 $stretch
+$btnStart = New-WindowControl $actions Button 438 10 158 36 $rightEdge
 $btnStart.FlatAppearance.BorderSize = 0
-$btnStart.BackColor = Get-ThemeColor $UiTheme.Action.Primary
+$btnStart.BackColor = $accent
 $btnStart.ForeColor = Get-ThemeColor $UiTheme.Action.PrimaryText
-$btnStart.Font = New-Object System.Drawing.Font('Segoe UI Semibold', 10)
-$form.Controls.Add($btnStart)
-
-$btnCancel = New-Object System.Windows.Forms.Button
-$btnCancel.Text = Get-UiText 'cancel'
-$btnCancel.Location = New-Object System.Drawing.Point(600, 500)
-$btnCancel.Size = New-Object System.Drawing.Size(252, 31)
+$btnStart.Font = $strong
+$btnCancel = New-WindowControl $actions Button 604 10 96 36 $rightEdge
 $btnCancel.Enabled = $false
-$form.Controls.Add($btnCancel)
 
-$progress = New-Object System.Windows.Forms.ProgressBar
-$progress.Location = New-Object System.Drawing.Point(20, 510)
-$progress.Size = New-Object System.Drawing.Size(560, 21)
+$lblProgress = New-WindowControl $lower Label 18 93 682 25 $stretch
+$lblProgress.Font = $strong
+$progress = New-WindowControl $lower ProgressBar 20 122 680 10 $stretch
 $progress.Minimum = 0
 $progress.Maximum = 100
-$form.Controls.Add($progress)
-
-$lblProgress = New-Object System.Windows.Forms.Label
-$lblProgress.Text = Get-UiText 'ready'
-$lblProgress.Location = New-Object System.Drawing.Point(20, 542)
-$lblProgress.Size = New-Object System.Drawing.Size(832, 24)
-$form.Controls.Add($lblProgress)
-
-$lblProgressDetails = New-Object System.Windows.Forms.Label
-$lblProgressDetails.Text = Get-UiText 'progressInitial'
-$lblProgressDetails.Location = New-Object System.Drawing.Point(20, 566)
-$lblProgressDetails.Size = New-Object System.Drawing.Size(832, 24)
-$lblProgressDetails.ForeColor = (Get-ThemeColor $UiTheme.Text.Muted)
-$form.Controls.Add($lblProgressDetails)
-
-$txtLog = New-Object System.Windows.Forms.TextBox
-$txtLog.Location = New-Object System.Drawing.Point(20, 595)
-$txtLog.Size = New-Object System.Drawing.Size(832, 165)
-$txtLog.Multiline = $true
-$txtLog.ScrollBars = 'Vertical'
-$txtLog.ReadOnly = $true
-$txtLog.Font = New-Object System.Drawing.Font('Consolas', 8.5)
-$txtLog.BackColor = Get-ThemeColor $UiTheme.Surface.Log
-$form.Controls.Add($txtLog)
-
-$btnOpenLog = New-Object System.Windows.Forms.Button
-$btnOpenLog.Text = Get-UiText 'openLastLog'
-$btnOpenLog.Location = New-Object System.Drawing.Point(20, 770)
-$btnOpenLog.Size = New-Object System.Drawing.Size(220, 31)
+$lblProgressDetails = New-WindowControl $lower Label 18 135 682 25 $stretch
+$lblProgressDetails.ForeColor = $muted
+$lblPersistentError = New-WindowControl $lower Label 18 159 682 36 $stretch
+$lblPersistentError.ForeColor = Get-ThemeColor $UiTheme.Text.Error
+$toggleLog = New-WindowControl $lower CheckBox 20 198 165 31
+$toggleLog.Appearance = 'Button'
+$toggleLog.FlatStyle = 'Flat'
+$toggleLog.FlatAppearance.BorderSize = 0
+$toggleLog.ForeColor = $accent
+$toggleLog.TextAlign = 'MiddleLeft'
+$btnOpenLog = New-WindowControl $lower Button 296 198 205 31 $rightEdge
 $btnOpenLog.Enabled = $false
 $btnOpenLog.Add_Click({ Open-TextFile $script:LastCaptureLogPath })
-$form.Controls.Add($btnOpenLog)
-
-$btnOpenOutput = New-Object System.Windows.Forms.Button
-$btnOpenOutput.Text = Get-UiText 'openOutput'
-$btnOpenOutput.Location = New-Object System.Drawing.Point(250, 770)
-$btnOpenOutput.Size = New-Object System.Drawing.Size(195, 31)
+$btnOpenOutput = New-WindowControl $lower Button 510 198 190 31 $rightEdge
 $btnOpenOutput.Add_Click({ Open-OutputFolder })
-$form.Controls.Add($btnOpenOutput)
+$txtLog = New-WindowControl $content TextBox 20 488 680 135 $stretch
+$txtLog.Multiline = $true
+$txtLog.Height = 135
+$txtLog.ScrollBars = 'Vertical'
+$txtLog.ReadOnly = $true
+$txtLog.Font = New-Object System.Drawing.Font('Consolas', 9)
+$txtLog.BackColor = Get-ThemeColor $UiTheme.Surface.Log
+$txtLog.Visible = $false
 
-$lblPersistentError = New-Object System.Windows.Forms.Label
-$lblPersistentError.Text = ''
-$lblPersistentError.Location = New-Object System.Drawing.Point(460, 770)
-$lblPersistentError.Size = New-Object System.Drawing.Size(392, 42)
-$lblPersistentError.ForeColor = Get-ThemeColor $UiTheme.Text.Error
-$lblPersistentError.AutoEllipsis = $true
-$form.Controls.Add($lblPersistentError)
+function Update-DisclosureText {
+    $advancedText = if ($script:Language -eq 'de') { 'Erweitert' } else { 'Advanced' }
+    $logText = if ($script:Language -eq 'de') { 'Protokoll' } else { 'Log' }
+    $toggleAdvanced.Text = $(if ($toggleAdvanced.Checked) { '-  ' } else { '+  ' }) + $advancedText
+    $toggleLog.Text = $(if ($toggleLog.Checked) { '-  ' } else { '+  ' }) + $logText
+}
+
+function Update-WindowSections {
+    $oldHeight = $content.Height
+    $groupAdvanced.Visible = $toggleAdvanced.Checked
+    $lower.Top = if ($toggleAdvanced.Checked) { $groupAdvanced.Bottom } else { $groupAdvanced.Top }
+    $txtLog.Top = $lower.Bottom
+    $txtLog.Visible = $toggleLog.Checked
+    $content.Height = if ($toggleLog.Checked) { $txtLog.Bottom + $picture.Top } else { $lower.Bottom }
+    Update-DisclosureText
+    if ($form.WindowState -eq 'Normal') {
+        $work = [System.Windows.Forms.Screen]::FromControl($form).WorkingArea
+        $delta = $content.Height - $oldHeight
+        $target = [Math]::Max($content.Height + $form.Height - $form.ClientSize.Height, $form.Height + $delta)
+        $form.Height = [Math]::Min($work.Height, $target)
+        if ($form.Bottom -gt $work.Bottom) { $form.Top = $work.Bottom - $form.Height }
+    }
+}
+
+$toggleAdvanced.Add_CheckedChanged({ Update-WindowSections })
+$toggleLog.Add_CheckedChanged({ Update-WindowSections })
+$form.Add_ClientSizeChanged({
+    if ($form.WindowState -ne 'Minimized') {
+        $content.Width = [Math]::Max($content.MinimumSize.Width, $form.ClientSize.Width)
+    }
+})
+$form.ResumeLayout($true)
 
 function Apply-LocalizedText {
     if ($null -eq $form -or $form.IsDisposed) { return }
     $form.Text = if ($script:CaptureRunning) { Get-UiText 'appTitleRunning' } else { Get-UiText 'appTitle' }
     $header.Text = Get-UiText 'header'
-    $sub.Text = Get-UiText 'subtitle'
+    $btnPrg.Text = if ($script:Language -eq 'de') { 'Durchsuchen...' } else { 'Browse...' }
+    $btnOutput.Text = $btnPrg.Text
+    Update-DisclosureText
     $lblLanguage.Text = Get-UiText 'language'
     $lblPrg.Text = Get-UiText 'prgFile'
     $lblOutput.Text = Get-UiText 'outputFolder'
@@ -1009,12 +931,11 @@ function Apply-LocalizedText {
     $lblStart.Text = Get-UiText 'firstFrame'
     $lblEnd.Text = Get-UiText 'lastFrame'
     $rangeHelp.Text = Get-UiText 'rangeHelp'
-    $groupAdvanced.Text = Get-UiText 'advancedGroup'
     $lblBasic.Text = Get-UiText 'basicWaitFrames'
     $lblPostSysOffset.Text = Get-UiText 'postSysOffset'
     $chkOverwrite.Text = Get-UiText 'overwrite'
     $btnSetup.Text = Get-UiText 'setupRuntime'
-    $btnStart.Text = Get-UiText 'startCapture'
+    $btnStart.Text = if ($script:Language -eq 'de') { 'PNG exportieren' } else { 'Export PNGs' }
     $btnCancel.Text = Get-UiText 'cancel'
     $btnOpenLog.Text = Get-UiText 'openLastLog'
     $btnOpenOutput.Text = Get-UiText 'openOutput'
