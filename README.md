@@ -2,7 +2,13 @@
   <img src="assets/app-icon.png" width="128" height="128" alt="C64 Frame Capture Tool icon">
   <h1>C64 Frame Capture Tool</h1>
   <p><strong>Deterministic PNG frame capture from Commodore 64 PRG files on Windows.</strong></p>
-  <p>English / Deutsch · Portable local runtime · VICE x64 Libretro WASM</p>
+  <p>
+    <a href="#quick-start"><img src="assets/badges/platform-windows.svg" alt="Platform: Windows"></a>
+    <a href="#capture-parameters"><img src="assets/badges/input-c64-prg.svg" alt="Input: C64 PRG"></a>
+    <a href="#output"><img src="assets/badges/export-png-frames.svg" alt="Export: PNG frames"></a>
+    <a href="#runtime-model"><img src="assets/badges/runtime-portable.svg" alt="Runtime: Portable"></a>
+  </p>
+  <p>English / Deutsch · VICE x64 Libretro WASM</p>
 </div>
 
 ---

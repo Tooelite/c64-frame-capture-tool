@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="20" viewBox="0 0 124 20" role="img" aria-labelledby="title">
+  <title id="title">Export · PNG frames</title>
+  <rect width="124" height="20" rx="3" fill="#27655c"/>
+  <path fill="#374151" d="M3 0H47V20H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3Z"/>
+  <g fill="#fff" font-family="Verdana, DejaVu Sans, sans-serif" font-size="11" text-anchor="middle">
+    <text x="23.5" y="14">Export</text>
+    <text x="85.5" y="14">PNG frames</text>
+  </g>
+</svg>
