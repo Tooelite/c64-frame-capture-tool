@@ -12,6 +12,8 @@ assert.match(gui, /\$script:CaptureTimer\.Start\(\)/);
 assert.doesNotMatch(gui, /\$script:CaptureProcess|\$activeProcess|HasExited|WaitForExit\(/);
 assert.match(gui, /\$terminalType = \[string\]\$script:CaptureTerminalType/);
 assert.match(gui, /Request-CaptureCancel/);
+assert.match(gui, /if \(\$terminalType -eq 'cancelled'\)/);
+assert.doesNotMatch(gui, /CancelRequested -or \$terminalType/);
 assert.doesNotMatch(gui, /\$process\.Kill\(\)/);
 assert.doesNotMatch(gui, /Die Anwendung bleibt geoeffnet/);
 assert.doesNotMatch(gui, /\$form\.Close\(\)/);

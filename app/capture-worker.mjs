@@ -14,7 +14,7 @@ import {
 import {
   commitStagedCapture,
   createRunStorage,
-  findFrameCollisions,
+  planCaptureReplacement,
   writeIncompleteMarker
 } from './capture-storage.mjs';
 
@@ -114,11 +114,18 @@ let storage;
 let runId;
 let expectedFiles = [];
 
+const shouldCancel = () => Boolean(cancelPath && fs.existsSync(cancelPath));
+function checkCancellation() {
+  if (!shouldCancel()) return;
+  const error = new Error('Capture was cancelled by the user.');
+  error.code = 'CAPTURE_CANCELLED';
+  throw error;
+}
+
 try {
   const rawConfig = JSON.parse(fs.readFileSync(configPath, 'utf8').replace(/^\uFEFF/, ''));
   if (typeof rawConfig.cancelPath === 'string' && rawConfig.cancelPath.trim()) {
     cancelPath = path.resolve(rawConfig.cancelPath);
-    try { fs.rmSync(cancelPath, { force: true }); } catch {}
   }
   if (typeof rawConfig.statusPath === 'string' && rawConfig.statusPath.trim()) {
     statusPath = path.resolve(rawConfig.statusPath);
@@ -153,12 +160,8 @@ try {
   fs.writeFileSync(logPath, '', 'utf8');
   appendLog(logPath, 'Capture started.');
 
-  const collisions = findFrameCollisions(storage.outputRoot, expectedFiles);
-  if (collisions.length && !config.overwrite) {
-    throw new Error(
-      `The output folder already contains ${collisions.length} target files. Overwrite is disabled.`
-    );
-  }
+  checkCancellation();
+  planCaptureReplacement(storage.outputRoot, config.overwrite);
 
   appendLog(logPath, `PRG: ${path.basename(config.prgPath)}`);
   appendLog(logPath, `SYS: ${config.sysAddress} (${sysHex(config.sysAddress)})`);
@@ -224,12 +227,15 @@ try {
     log: message => appendLog(logPath, `HOST ${String(message)}`)
   });
 
+  checkCancellation();
   emit('status', { stage: 'coreLoading', message: 'Loading VICE core.' });
   await host.loadCore(core.jsPath, core.wasmPath, { platform: 'c64' });
 
+  checkCancellation();
   emit('status', { stage: 'prgLoading', message: 'Loading PRG.' });
   await host.loadMedia({ platform: 'c64', path: path.resolve(config.prgPath) });
 
+  checkCancellation();
   const sums = [];
   let expectedDimensions = null;
 
@@ -237,7 +243,7 @@ try {
     host,
     config,
     onStatus: (stage, values, message) => emit('status', { stage, ...values, message }),
-    shouldCancel: () => Boolean(cancelPath && fs.existsSync(cancelPath)),
+    shouldCancel,
     onFrame: async ({ frame, captureIndex, screenshot }) => {
       if (!screenshot?.pngBase64) throw new Error(`The core returned no PNG data for frame ${frame}.`);
 
@@ -308,7 +314,8 @@ try {
   fs.writeFileSync(sumsPath, `${sums.join('\n')}\n`, 'utf8');
   appendLog(logPath, `Capture complete and validated: ${manifest.frames.length} PNGs.`);
 
-  commitStagedCapture({ storage, frameNames: expectedFiles });
+  checkCancellation();
+  commitStagedCapture({ storage, frameNames: expectedFiles, overwrite: config.overwrite });
   stopHeartbeat();
 
   const lastRecord = manifest.frames.at(-1);

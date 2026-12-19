@@ -47,7 +47,7 @@ Details:
 - [x] Progress and terminal states are reported in the GUI protocol.
 - [x] Terminal status is acknowledged only after successful GUI processing.
 - [x] Missing worker liveness is detected by heartbeat/watchdog.
-- [x] Partial runs cannot mix with existing final frame output.
+- [x] Cancelled runs preserve the previous final set. A shorter overwrite removes old frames listed in its manifest, never unidentified frames.
 - [x] Persisted manifest and incomplete-run metadata omit personal absolute paths.
 - [x] Repository privacy scan and Git exclusions are present.
 - [ ] A real Windows capture of 2400 frames succeeds while focus is changed and the window is minimized.

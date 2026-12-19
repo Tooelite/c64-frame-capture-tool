@@ -27,14 +27,21 @@ try {
     name: 'romdevtools', version: '0.87.1', type: 'module'
   }));
   fs.writeFileSync(path.join(hostPackage, 'src', 'host', 'index.js'), `
+    import fs from 'node:fs';
     const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
     export class LibretroHost {
-      constructor() { this.steps = 0; }
+      constructor() { this.steps = 0; this.frames = 0; }
       async loadCore() {}
       async loadMedia() {}
       stepFrames(count) { this.steps += count; }
       typeC64Text(text) { this.command = text; }
-      screenshot() { return { pngBase64: PNG }; }
+      screenshot() {
+        this.frames += 1;
+        if (this.frames === Number(process.env.C64_TEST_CANCEL_FRAME)) {
+          fs.writeFileSync(process.env.C64_TEST_CANCEL_PATH, 'cancel');
+        }
+        return { pngBase64: PNG };
+      }
       getStatus() { return { steps: this.steps, command: this.command }; }
       unloadMedia() {}
     }
@@ -50,7 +57,7 @@ try {
   `);
 
   fs.writeFileSync(prgPath, Buffer.from([0x01, 0x08, 0x00, 0x00]));
-  fs.writeFileSync(configPath, JSON.stringify({
+  const config = {
     prgPath,
     outputDirectory: outputDir,
     sysAddress: '$C000',
@@ -61,7 +68,8 @@ try {
     overwrite: false,
     statusPath,
     cancelPath
-  }));
+  };
+  fs.writeFileSync(configPath, JSON.stringify(config));
 
   const result = spawnSync(process.execPath, [path.join(appDir, 'capture-worker.mjs'), configPath], {
     cwd: appRoot,
@@ -87,6 +95,30 @@ try {
     'f00001.png', 'f00002.png', 'f00003.png'
   ]);
   assert.equal(fs.readFileSync(path.join(outputDir, 'SHA256SUMS.txt'), 'utf8').trim().split('\n').length, 3);
+
+  const finalNames = ['f00001.png', 'f00002.png', 'f00003.png', 'manifest.json', 'SHA256SUMS.txt', 'capture.log'];
+  const finalFiles = new Map(finalNames.map(name => [name, fs.readFileSync(path.join(outputDir, name))]));
+  for (const timing of ['before-start', 'final-frame']) {
+    fs.writeFileSync(configPath, JSON.stringify({ ...config, endFrame: 1, overwrite: true }));
+    if (timing === 'before-start') fs.writeFileSync(cancelPath, 'cancel');
+    const cancelled = spawnSync(process.execPath, [path.join(appDir, 'capture-worker.mjs'), configPath], {
+      cwd: appRoot,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        C64_TEST_CANCEL_FRAME: timing === 'final-frame' ? '1' : '',
+        C64_TEST_CANCEL_PATH: cancelPath
+      }
+    });
+    assert.equal(cancelled.status, 2, `cancellation failed (${timing}): ${cancelled.stderr}`);
+    const cancelStatus = JSON.parse(fs.readFileSync(statusPath, 'utf8'));
+    assert.equal(cancelStatus.type, 'cancelled');
+    assert.equal(cancelStatus.frames, timing === 'before-start' ? 0 : 1);
+    assert.ok(!fs.existsSync(cancelPath));
+    for (const [name, expected] of finalFiles) {
+      assert.deepEqual(fs.readFileSync(path.join(outputDir, name)), expected, `changed ${name} after ${timing}`);
+    }
+  }
 
   console.log('capture-worker integration test: PASS');
 } finally {

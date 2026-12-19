@@ -39,7 +39,7 @@ assert.doesNotMatch(
 );
 
 const logCreate = worker.indexOf("fs.writeFileSync(logPath, '', 'utf8')");
-const collisionCheck = worker.indexOf('const collisions = findFrameCollisions');
+const collisionCheck = worker.indexOf('planCaptureReplacement(storage.outputRoot, config.overwrite)');
 assert.ok(logCreate >= 0 && collisionCheck > logCreate,
   'A staged capture.log must exist before early worker failures.');
 assert.match(worker, /logPath = path\.join\(storage\.runDirectory, 'capture\.log'\)/);

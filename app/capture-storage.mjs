@@ -13,8 +13,30 @@ export function createRunStorage(outputDirectory, runId) {
   return { outputRoot, workRoot, runDirectory, frameDirectory, backupDirectory };
 }
 
-export function findFrameCollisions(outputDirectory, frameNames) {
-  return frameNames.filter(name => fs.existsSync(path.join(outputDirectory, name)));
+const CAPTURE_METADATA = ['capture.log', 'manifest.json', 'SHA256SUMS.txt'];
+const FRAME_NAME = /^f[0-9]{5,7}\.png$/i;
+
+export function planCaptureReplacement(outputRoot, overwrite, metadataNames = CAPTURE_METADATA) {
+  const frameEntries = fs.readdirSync(outputRoot).filter(name => FRAME_NAME.test(name));
+  const hasMetadata = metadataNames.some(name => fs.existsSync(path.join(outputRoot, name)));
+  if (!frameEntries.length && !hasMetadata) return [];
+  if (!overwrite) throw new Error('The output folder already contains capture files. Overwrite is disabled.');
+
+  let previous;
+  try {
+    previous = JSON.parse(fs.readFileSync(path.join(outputRoot, 'manifest.json'), 'utf8'));
+  } catch {
+    throw new Error('Cannot identify the previous capture. Choose an empty output folder.');
+  }
+  if (previous?.status !== 'complete' || !Array.isArray(previous.frames) || !previous.frames.length ||
+      previous.frames.some(frame => typeof frame?.filename !== 'string' || !FRAME_NAME.test(frame.filename))) {
+    throw new Error('Cannot identify the previous capture. Choose an empty output folder.');
+  }
+  const owned = new Set(previous.frames.map(frame => frame.filename));
+  if (frameEntries.some(name => !owned.has(name) || !fs.lstatSync(path.join(outputRoot, name)).isFile())) {
+    throw new Error('The output folder contains frames not listed in the previous capture. Choose an empty output folder.');
+  }
+  return frameEntries;
 }
 
 function moveIfExists(source, destination) {
@@ -27,12 +49,19 @@ function moveIfExists(source, destination) {
 export function commitStagedCapture({
   storage,
   frameNames,
-  metadataNames = ['capture.log', 'manifest.json', 'SHA256SUMS.txt'],
+  overwrite = false,
+  metadataNames = CAPTURE_METADATA,
   removeOnSuccess = ['CAPTURE_INCOMPLETE.json']
 }) {
   const { outputRoot, runDirectory, frameDirectory, backupDirectory, workRoot } = storage;
-  const finalNames = [...frameNames, ...metadataNames];
-  const backupNames = [...finalNames, ...removeOnSuccess];
+  const previousFrames = planCaptureReplacement(outputRoot, overwrite, metadataNames);
+  const backupNames = [...previousFrames, ...metadataNames, ...removeOnSuccess];
+  for (const name of [...metadataNames, ...removeOnSuccess]) {
+    const stat = fs.lstatSync(path.join(outputRoot, name), { throwIfNoEntry: false });
+    if (stat && !stat.isFile()) {
+      throw new Error(`The output folder contains a non-file capture path: ${name}. Choose an empty output folder.`);
+    }
+  }
   const installed = [];
   const backedUp = [];
 
@@ -61,10 +90,6 @@ export function commitStagedCapture({
       installed.push(name);
     }
 
-    fs.rmSync(runDirectory, { recursive: true, force: true });
-    try {
-      if (fs.existsSync(workRoot) && fs.readdirSync(workRoot).length === 0) fs.rmdirSync(workRoot);
-    } catch {}
   } catch (error) {
     for (const name of installed.reverse()) {
       try {
@@ -87,6 +112,12 @@ export function commitStagedCapture({
     }
     throw error;
   }
+
+  // Cleanup happens after the commit; a cleanup error must not undo the new capture.
+  try {
+    fs.rmSync(runDirectory, { recursive: true, force: true });
+    if (fs.existsSync(workRoot) && fs.readdirSync(workRoot).length === 0) fs.rmdirSync(workRoot);
+  } catch {}
 }
 
 export function writeIncompleteMarker(outputDirectory, details) {

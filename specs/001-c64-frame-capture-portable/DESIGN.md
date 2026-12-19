@@ -12,7 +12,7 @@
 
 ### Capture worker
 
-`app/capture-worker.mjs` owns emulation, PNG creation, manifest, hashes and diagnostics. The GUI retains no worker process handle. Progress, heartbeat and terminal state use a JSON status file; cancellation uses a signal file.
+`app/capture-worker.mjs` owns emulation, PNG creation, manifest, hashes and diagnostics. The GUI retains no worker process handle. Progress, heartbeat and terminal state use a JSON status file; cancellation uses a signal file. The worker honors signals from startup until the commit begins; the GUI displays the worker terminal result, not the click itself.
 
 A status sequence is acknowledged only after successful UI processing. Transient status-file access and JSON parse errors are retried. Missing heartbeat beyond the configured watchdog threshold becomes a visible terminal error and triggers cancellation.
 
@@ -39,7 +39,7 @@ for frame = start frame through end frame:
 
 ## Transactional output
 
-A run writes frames and metadata beneath `.c64-frame-capture-work/<run-id>/`. Before final installation, the worker validates the exact frame count, contiguous numbering, dimensions and hashes. Existing final files are backed up. On commit failure they are restored and staged new data is retained. Failed and cancelled runs never place partial PNGs in the final output directory.
+A run writes frames and metadata beneath `.c64-frame-capture-work/<run-id>/`. Before final installation, the worker validates the exact frame count, contiguous numbering, dimensions and hashes. The previous capture is identified by its completed manifest. Its PNGs, including surplus frames after a shorter capture, are backed up along with metadata. Without overwrite or when unidentified capture files are present, use a different output folder. On commit failure they are restored and staged new data is retained. Failed and cancelled runs never place partial PNGs in the final output directory.
 
 ## Privacy
 

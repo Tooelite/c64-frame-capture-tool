@@ -55,7 +55,7 @@ The setup installs the required runtime locally inside the project folder:
 | End frame | Last numbered output frame |
 | BASIC wait frames | Frames advanced before entering `SYS` |
 | Post-SYS offset | Additional frames advanced before capture starts |
-| Overwrite | Allows replacing an existing validated output set |
+| Overwrite | Replaces the previous capture identified by its manifest |
 
 ## Frame timing
 
@@ -84,7 +84,7 @@ SHA256SUMS.txt
 capture.log
 ```
 
-Frames and metadata are written to a run-specific staging directory first. Existing output is replaced only after the requested sequence and hashes have passed validation. Cancelled or failed runs remain isolated under `.c64-frame-capture-work/`.
+Frames and metadata are written to a run-specific staging directory first. Existing output is replaced only after the requested sequence and hashes have passed validation. If an existing frame set cannot be identified, choose an empty output folder. Cancelled or failed runs leave previous final files intact and keep their staged output under `.c64-frame-capture-work/`.
 
 ## Runtime model
 

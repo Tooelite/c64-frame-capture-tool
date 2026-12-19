@@ -52,7 +52,6 @@ $SetupScript = Join-Path $PSScriptRoot 'Setup-Runtime.ps1'
 $RuntimeCheck = Join-Path $PSScriptRoot 'runtime-check.mjs'
 $RuntimeCheckLog = Join-Path $AppRoot 'runtime\runtime-check-last.json'
 $script:CaptureRunning = $false
-$script:CancelRequested = $false
 $script:ConfigPath = $null
 $script:CaptureTimer = $null
 $script:CaptureFinalized = $false
@@ -1093,7 +1092,6 @@ $btnSetup.Add_Click({
 
 $btnCancel.Add_Click({
     if ($script:CaptureRunning) {
-        $script:CancelRequested = $true
         Add-Log (Get-UiText 'cancelRequestedLog')
         Request-CaptureCancel
     }
@@ -1179,7 +1177,6 @@ $btnStart.Add_Click({
         $process = New-Object System.Diagnostics.Process
         $process.StartInfo = $startInfo
         $script:CaptureRunning = $true
-        $script:CancelRequested = $false
         $script:CaptureStartedAt = [DateTime]::Now
         $script:CaptureCurrent = 0
         $script:CaptureTotal = ([int]$numEnd.Value - [int]$numStart.Value + 1)
@@ -1231,7 +1228,7 @@ $btnStart.Add_Click({
                 Set-ControlsEnabled $true
                 Set-CaptureUiRunning $false
 
-                if ($script:CancelRequested -or $terminalType -eq 'cancelled') {
+                if ($terminalType -eq 'cancelled') {
                     $lblProgress.Text = Get-UiText 'captureAborted'
                     $lblProgressDetails.Text = Format-UiText 'captureAbortedDetails' @((Format-Duration (Get-CaptureElapsed)))
                     Add-Log (Get-UiText 'captureAbortedLog')
@@ -1292,7 +1289,6 @@ $form.Add_FormClosing({
             $_.Cancel = $true
             return
         }
-        $script:CancelRequested = $true
         Request-CaptureCancel
     }
     Stop-CaptureMonitor

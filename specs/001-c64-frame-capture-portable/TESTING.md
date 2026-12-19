@@ -16,7 +16,8 @@
 - Host call order.
 - Success integration with PNG, manifest and hashes.
 - Cancellation and failure persistence.
-- Staged output and transactional rollback.
+- Staged output and rollback, shorter overwrite, and rejection of unidentified frames.
+- Early and final-frame cancellation preserve the previous final files.
 - Terminal completion values.
 - Heartbeat/watchdog and status acknowledgement contract.
 
@@ -48,7 +49,7 @@
 6. Exact frame count, dimensions and hashes.
 7. Successful completion with GUI still usable.
 8. Controlled worker failure with persistent diagnostics.
-9. Cancellation followed by another capture without restart.
+9. Cancellation followed by another capture without restart; a click after commit must not replace the completed result.
 10. Existing output survives an induced commit failure.
 
 ## Evidence status
