@@ -15,6 +15,12 @@
 
 C64 Frame Capture Tool loads a PRG file into a locally installed VICE x64 Libretro WASM core, enters a configurable `SYS` address and exports an exact frame range as numbered PNG files.
 
+<p align="center">
+  <img src="assets/rc2-preview.png" width="720" alt="C64 Frame Capture RC2 showing the PRG file, output folder, SYS address and export progress at frame 1,600 of 3,000.">
+  <br>
+  <em>RC2 preview · Example export of 3,000 PNGs with live progress and estimated time remaining.</em>
+</p>
+
 ## Features
 
 - Select a PRG file and output directory
