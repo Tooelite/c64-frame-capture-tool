@@ -7,6 +7,7 @@
     <a href="#capture-parameters"><img src="assets/badges/input-c64-prg.svg" alt="Input: C64 PRG"></a>
     <a href="#output"><img src="assets/badges/export-png-frames.svg" alt="Export: PNG frames"></a>
     <a href="#runtime-model"><img src="assets/badges/runtime-portable.svg" alt="Runtime: Portable"></a>
+    <a href="#license"><img src="assets/badges/license-mit.svg" alt="License: MIT"></a>
   </p>
   <p>English / Deutsch · VICE x64 Libretro WASM</p>
 </div>
@@ -82,4 +83,4 @@ Starting the app checks whether the runtime is ready. It does not download anyth
 
 ## License
 
-This repository does not currently have a license.
+[MIT License](LICENSE) © 2026 Tooelite. [Third-party components](THIRD_PARTY_NOTICES.md) retain their own licenses.
