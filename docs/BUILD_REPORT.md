@@ -1,4 +1,6 @@
-# Build and verification report v1.3.2
+# Build and verification report v1.3.3-rc.1
+
+Based on frozen commit `779c4a194b9dba22010de47eb67853ae611b4c95`. The package updates version labels, license information and release checks. Capture behavior and runtime versions are unchanged.
 
 ## Scope
 

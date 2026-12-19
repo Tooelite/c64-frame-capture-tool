@@ -1,6 +1,6 @@
 {
-  "appTitle": "C64 Frame Capture Portable 1.3.2",
-  "appTitleRunning": "C64 Frame Capture Portable 1.3.2 - Capturing",
+  "appTitle": "C64 Frame Capture Portable 1.3.3-rc.1",
+  "appTitleRunning": "C64 Frame Capture Portable 1.3.3-rc.1 - Capturing",
   "header": "C64 Frame Capture",
   "subtitle": "Load a PRG, run SYS, and save the selected framebuffer range as numbered PNG files.",
   "language": "Language",

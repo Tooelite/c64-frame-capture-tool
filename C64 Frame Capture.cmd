@@ -4,7 +4,7 @@ set "APPDIR=%~dp0"
 set "STARTUPLOG=%APPDIR%app-startup.log"
 set "POWERSHELL=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 
->"%STARTUPLOG%" echo [%DATE% %TIME%] CMD launcher entered - C64 Frame Capture Portable 1.3.2
+>"%STARTUPLOG%" echo [%DATE% %TIME%] CMD launcher entered - C64 Frame Capture Portable 1.3.3-rc.1
 
 rem Normal application start: no runtime setup and no visible setup preflight.
 rem The GUI checks the durable local runtime state silently.

@@ -18,7 +18,7 @@ import {
   writeIncompleteMarker
 } from './capture-storage.mjs';
 
-const TOOL_VERSION = '1.3.2';
+const TOOL_VERSION = '1.3.3-rc.1';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(scriptDirectory, '..');
 

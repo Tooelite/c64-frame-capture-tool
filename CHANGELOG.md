@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.3-rc.1 - 2026-12-19
+
+- Preserve the previous output when a capture fails or is cancelled.
+- On a shorter overwrite, remove only surplus frames identified by the previous manifest.
+- Respect the worker's final result when cancellation arrives after commit begins.
+- Retain the original RC1 Windows interface and capture timing.
+- Include the MIT license and third-party runtime notices.
+
 ## Repository preparation - 2026-07-26
 
 - Prepared the v1.3.2 source tree for `https://github.com/Tooelite/c64-frame-capture-tool`.

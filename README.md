@@ -32,10 +32,10 @@ C64 Frame Capture Tool loads a PRG file into a locally installed VICE x64 Libret
 ### From Git
 
 ```powershell
-git clone https://github.com/Tooelite/c64-frame-capture-tool.git
+git clone --branch v1.3.3-rc.1 https://github.com/Tooelite/c64-frame-capture-tool.git
 cd c64-frame-capture-tool
-.\Setup Runtime.cmd
-.\C64 Frame Capture.cmd
+& ".\Setup Runtime.cmd"
+& ".\C64 Frame Capture.cmd"
 ```
 
 The setup installs the required runtime locally inside the project folder:
@@ -126,4 +126,4 @@ Automated source, worker, storage, release and privacy checks are included. The 
 
 ## License
 
-No license has been selected for this repository yet. Add a `LICENSE` file before granting reuse or redistribution rights.
+[MIT License](LICENSE) © 2026 Tooelite. [Third-party components](THIRD_PARTY_NOTICES.md) retain their own licenses.
