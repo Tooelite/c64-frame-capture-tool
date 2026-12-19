@@ -24,7 +24,7 @@
 ### UI contract
 
 - English default and German resource parity.
-- All capture fields remain visible.
+- PRG, output, SYS and frame range remain visible. Expand Advanced to edit both timing values. Toggling Log must preserve progress and access to cancellation.
 - Runtime setup and normal startup remain separate.
 - GUI has no persistent worker process handle.
 - Progress and terminal feedback remain persistent.

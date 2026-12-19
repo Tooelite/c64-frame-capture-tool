@@ -34,14 +34,10 @@ C64 Frame Capture Tool loads a PRG file into a locally installed VICE x64 Libret
 
 ## Quick start
 
-```powershell
-git clone https://github.com/Tooelite/c64-frame-capture-tool.git
-cd c64-frame-capture-tool
-& ".\Setup Runtime.cmd"
-& ".\C64 Frame Capture.cmd"
-```
-
-`Setup Runtime.cmd` requires an internet connection and installs the runtime in the project folder. Run it before launching the app for the first time.
+1. Extract the release ZIP to a writable folder, or clone the repository.
+2. Run `Setup Runtime.cmd` once with an internet connection.
+3. Open `C64 Frame Capture.cmd`, select a PRG file and an output folder, then set the SYS address and frame range.
+4. Adjust timing under **Advanced** if needed, then select **Export PNGs**. Open **Log** to follow the export.
 
 ## Capture parameters
 

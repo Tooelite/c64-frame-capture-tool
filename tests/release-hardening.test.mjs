@@ -22,6 +22,6 @@ assert.match(worker, /createRunStorage/);
 assert.match(worker, /startHeartbeat/);
 assert.match(worker, /frames: manifest\.frames\.length,[\s\S]*total: plan\.requestedCount,[\s\S]*lastFrame/);
 assert.doesNotMatch(worker, / statt /);
-assert.match(launcher, /Portable 1\.3\.2/);
+assert.match(launcher, /Portable 1\.3\.3-rc\.2/);
 
 console.log('release hardening test: PASS');

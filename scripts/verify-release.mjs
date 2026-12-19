@@ -30,14 +30,14 @@ for (const relative of requiredFiles) {
 }
 
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-assert.equal(pkg.version, '1.3.2');
+assert.equal(pkg.version, '1.3.3-rc.2');
 assert.equal(pkg.dependencies.romdevtools, '0.87.1');
 assert.equal(pkg.dependencies['romdev-core-vice'], '0.10.0');
 
 const en = JSON.parse(fs.readFileSync(path.join(root, 'app/locales/en.json'), 'utf8'));
 const de = JSON.parse(fs.readFileSync(path.join(root, 'app/locales/de.json'), 'utf8'));
-assert.equal(en.appTitle, 'C64 Frame Capture Portable 1.3.2');
-assert.equal(de.appTitle, 'C64 Frame Capture Portable 1.3.2');
+assert.equal(en.appTitle, 'C64 Frame Capture Portable 1.3.3-rc.2');
+assert.equal(de.appTitle, 'C64 Frame Capture Portable 1.3.3-rc.2');
 assert.deepEqual(Object.keys(en).sort(), Object.keys(de).sort());
 
 for (const relative of ['app/Setup-Runtime.ps1', 'app/FrameCapture.ps1', 'app/ui-theme.ps1']) {
@@ -63,7 +63,7 @@ assert.doesNotMatch(gui, /Mark-CaptureAborted\s*$/m);
 assert.match(gui, /ready\.romdevtools[\s\S]*hostPackage\.version[\s\S]*runtimeCheck\.coreInitialization\.ok/);
 
 const worker = fs.readFileSync(path.join(root, 'app/capture-worker.mjs'), 'utf8');
-assert.match(worker, /const TOOL_VERSION = '1\.3\.2'/);
+assert.match(worker, /const TOOL_VERSION = '1\.3\.3-rc\.2'/);
 assert.match(worker, /createRunStorage/);
 assert.match(worker, /commitStagedCapture/);
 assert.match(worker, /startHeartbeat/);

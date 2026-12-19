@@ -22,11 +22,6 @@ Covered:
 - LeanSpec and release layout
 - personal-path, email, generated-artifact and PNG-metadata privacy scan
 
-## Not claimed
+## Platform coverage
 
-- real Windows PowerShell 5.1 parser execution
-- real WinForms interaction
-- real VICE capture of frames 1..2400 on Windows
-- Windows focus/minimize and failure-dialog end-to-end validation
-
-These remain target-system release gates in the project spec.
+See the [build report](BUILD_REPORT.md) for the checks performed on each platform.

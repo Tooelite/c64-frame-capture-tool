@@ -2,7 +2,7 @@
 status: in-progress
 created: '2026-07-26'
 created_at: '2026-07-26T10:48:08+02:00'
-updated_at: '2026-07-26T14:00:00+02:00'
+updated_at: '2026-12-19T15:00:00+01:00'
 priority: high
 tags:
   - windows
@@ -30,7 +30,7 @@ The application separates:
 2. silent local runtime-state validation,
 3. normal capture operation through a worker.
 
-The GUI preserves PRG, output folder, SYS entry, start/end frame, BASIC wait frames, post-SYS offset and overwrite controls. English is the default language; German is optional. The worker uses a file-based progress protocol with heartbeat. Output is staged per run and committed only after complete validation. Generated persistent metadata does not contain local absolute paths.
+The main window shows the PRG, output folder, SYS address, frame range and overwrite option. Advanced timing settings and the log expand independently. Frame mapping, progress, ETA and cancellation remain visible. English is the default language; German is optional. The worker uses a file-based progress protocol with heartbeat. Output is staged per run and committed only after complete validation. Generated persistent metadata does not contain local absolute paths.
 
 Details:
 

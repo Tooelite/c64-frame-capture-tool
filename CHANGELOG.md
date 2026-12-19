@@ -1,12 +1,16 @@
 # Changelog
 
-## Repository preparation - 2026-07-26
+## 1.3.3-rc.2 - 2026-12-19
 
-- Prepared the v1.3.2 source tree for `https://github.com/Tooelite/c64-frame-capture-tool`.
-- Reworked the GitHub landing-page README with setup, usage, capture timing, output safety and development guidance.
-- Added repository, homepage, issue tracker and discovery metadata to `package.json`.
-- Tightened Git exclusions for local runtime state, captures, release archives and editor artifacts.
-- No application, runtime or capture behavior was changed.
+- Place the PRG and output paths above the SYS address and frame range.
+- Show timing settings and the capture log on demand. Progress, remaining time and cancellation stay visible.
+- Use the new capture icon in the window and taskbar.
+
+## 1.3.3-rc.1 - 2026-12-19
+
+- Preserve the previous export when a capture fails or is cancelled.
+- Remove only surplus frames listed in the previous manifest when replacing an export.
+- Report the worker's final result if cancellation arrives after the commit begins.
 
 ## 1.3.2 - 2026-07-26
 
